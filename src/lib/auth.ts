@@ -320,10 +320,11 @@ export async function register(
 
 export async function logout(): Promise<void> {
   const refreshToken = readStorage(REFRESH_TOKEN_KEY)
+  const accessToken = readStorage(ACCESS_TOKEN_KEY)
 
   try {
     if (refreshToken) {
-      await postJson('/api/auth/logout', { refreshToken })
+      await postJson('/api/auth/logout', { refreshToken }, accessToken)
     }
   } catch {
     // Best effort: revoking on the server may fail, but the local session is
@@ -341,13 +342,14 @@ export async function refreshSession(): Promise<AuthSession | null> {
   }
 
   const refreshToken = readStorage(REFRESH_TOKEN_KEY)
+  const accessToken = readStorage(ACCESS_TOKEN_KEY)
   if (!refreshToken) {
     return null
   }
 
   refreshPromise = (async () => {
     try {
-      const payload = await postJson('/api/auth/refresh', { refreshToken })
+      const payload = await postJson('/api/auth/refresh', { refreshToken }, accessToken)
       const session = extractSession(payload, refreshToken)
 
       if (!session) {
